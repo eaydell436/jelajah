@@ -1,572 +1,263 @@
 <!DOCTYPE html>
 <html lang="ms">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Jelajah</title>
-    <meta
-      http-equiv="Content-Security-Policy"
-      content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src * data:; frame-src *;"
-    />
-    <style>
-      :root {
-        --ink: #14212b;
-        --muted: #5d7079;
-        --line: #cfdadd;
-        --chrome: #dfe7e9;
-        --panel: #f3f6f7;
-        --lagoon: #0f7b8a;
-        --lagoon-soft: #d3ecef;
-      }
-      * {
-        box-sizing: border-box;
-      }
-      html,
-      body {
-        height: 100%;
-        margin: 0;
-      }
-      body {
-        display: flex;
-        flex-direction: column;
-        background: var(--panel);
-        color: var(--ink);
-        font: 13px 'Segoe UI', system-ui, sans-serif;
-        user-select: none;
-      }
-      button {
-        font: inherit;
-        color: inherit;
-        cursor: pointer;
-      }
-      button:focus-visible,
-      input:focus-visible {
-        outline: 2px solid var(--lagoon);
-        outline-offset: 1px;
-      }
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jelajah</title>
+<meta name="theme-color" content="#0f7b8a">
+<meta name="description" content="Halaman permulaan untuk carian, penanda buku dan sejarah.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+  :root {
+    --ink:#14212b; --muted:#5d7079; --line:#cfdadd; --bg:#f3f6f7; --card:#ffffff;
+    --lagoon:#0f7b8a; --lagoon-soft:#d3ecef; --danger:#b3261e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#e6eef0; --muted:#97a9b0; --line:#2b3d46; --bg:#0f1a20; --card:#17262e; --lagoon:#4cc0cf; --lagoon-soft:#173a41; --danger:#ff8a80; }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+  main { width: min(760px, 92vw); margin: 0 auto; padding: 9vh 0 48px; }
+  h1 { font-size: clamp(2.4rem, 8vw, 3.6rem); letter-spacing: -0.03em; line-height: 1.1; margin: 0 0 .25rem; text-align: center; }
+  .tag { text-align: center; color: var(--muted); margin: 0 0 1.8rem; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--lagoon); outline-offset: 2px; }
 
-      /* Tab */
-      #tabbar {
-        display: flex;
-        align-items: flex-end;
-        gap: 2px;
-        padding: 6px 8px 0;
-        background: var(--chrome);
-      }
-      #tabs {
-        display: flex;
-        gap: 2px;
-        min-width: 0;
-        flex: 0 1 auto;
-        overflow: hidden;
-      }
-      .tab {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        height: 32px;
-        min-width: 60px;
-        max-width: 220px;
-        flex: 1 1 180px;
-        padding: 0 6px 0 10px;
-        border-radius: 9px 9px 0 0;
-        background: transparent;
-        cursor: pointer;
-        border: 0;
-        color: var(--muted);
-        text-align: left;
-      }
-      .tab:hover {
-        background: rgba(255, 255, 255, 0.45);
-      }
-      .tab.active {
-        background: var(--panel);
-        color: var(--ink);
-        box-shadow: inset 0 3px 0 var(--lagoon);
-      }
-      .tab img {
-        width: 14px;
-        height: 14px;
-        flex: none;
-      }
-      .tab .dot {
-        width: 14px;
-        height: 14px;
-        flex: none;
-        border-radius: 50%;
-        border: 2px solid var(--line);
-      }
-      .tab.loading .dot {
-        border-top-color: var(--lagoon);
-        animation: spin 0.8s linear infinite;
-      }
-      .tab .title {
-        flex: 1;
-        overflow: hidden;
-        white-space: nowrap;
-        text-overflow: ellipsis;
-      }
-      .tab .close {
-        width: 20px;
-        height: 20px;
-        border: 0;
-        border-radius: 50%;
-        background: transparent;
-        color: inherit;
-        line-height: 1;
-      }
-      .tab .close:hover {
-        background: rgba(0, 0, 0, 0.12);
-      }
-      #newtab {
-        width: 30px;
-        height: 28px;
-        margin: 0 0 2px 4px;
-        border: 0;
-        border-radius: 8px;
-        background: transparent;
-        font-size: 18px;
-      }
-      #newtab:hover {
-        background: rgba(255, 255, 255, 0.55);
-      }
-      @keyframes spin {
-        to {
-          transform: rotate(360deg);
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .tab.loading .dot {
-          animation: none;
-        }
-      }
+  /* Carian */
+  #search { display: flex; flex-wrap: wrap; gap: .5rem; }
+  #q {
+    flex: 1 1 260px; min-width: 0; padding: .9rem 1.2rem; font-size: 1.05rem;
+    background: var(--card); border: 2px solid var(--line); border-radius: 999px;
+  }
+  #q:focus { outline: none; border-color: var(--lagoon); }
+  #engine { padding: 0 .9rem; background: var(--card); border: 2px solid var(--line); border-radius: 999px; height: 3.1rem; }
+  .go { padding: 0 1.5rem; height: 3.1rem; border: 0; border-radius: 999px; background: var(--lagoon); color: #fff; font-weight: 600; }
+  @media (prefers-color-scheme: dark) { .go { color: #06242a; } }
 
-      /* Toolbar */
-      #toolbar {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        padding: 6px 8px;
-        background: var(--panel);
-        border-bottom: 1px solid var(--line);
-      }
-      .nav {
-        width: 32px;
-        height: 32px;
-        border: 0;
-        border-radius: 8px;
-        background: transparent;
-        font-size: 16px;
-      }
-      .nav:hover:not(:disabled) {
-        background: var(--chrome);
-      }
-      .nav:disabled {
-        opacity: 0.35;
-        cursor: default;
-      }
-      #address {
-        flex: 1;
-        height: 32px;
-        padding: 0 14px;
-        border: 2px solid transparent;
-        border-radius: 999px;
-        background: var(--chrome);
-        color: var(--ink);
-        font: inherit;
-        font-size: 14px;
-        user-select: text;
-      }
-      #address:focus {
-        outline: none;
-        background: #fff;
-        border-color: var(--lagoon);
-      }
-      #star.on {
-        color: var(--lagoon);
-      }
+  section { margin-top: 2.4rem; }
+  .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: .7rem; }
+  h2 { font-size: 1.05rem; margin: 0; }
+  .link { background: none; border: 0; color: var(--lagoon); padding: .25rem .4rem; border-radius: 6px; }
+  .link:hover { background: var(--lagoon-soft); }
 
-      /* Bookmark */
-      #bookmarks {
-        display: flex;
-        gap: 4px;
-        padding: 4px 8px;
-        border-bottom: 1px solid var(--line);
-        overflow: hidden;
-        min-height: 30px;
-        align-items: center;
-      }
-      #bookmarks:empty::before {
-        content: 'Tiada penanda buku. Tekan ☆ untuk simpan laman semasa.';
-        color: var(--muted);
-      }
-      .bm {
-        max-width: 170px;
-        padding: 3px 10px;
-        border: 0;
-        border-radius: 6px;
-        background: transparent;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .bm:hover {
-        background: var(--lagoon-soft);
-      }
+  /* Penanda buku */
+  #tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: .7rem; }
+  .tile { position: relative; }
+  .tile a {
+    display: flex; flex-direction: column; align-items: center; gap: .45rem; padding: .9rem .5rem .7rem;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px; color: inherit; text-decoration: none; text-align: center;
+  }
+  .tile a:hover { border-color: var(--lagoon); }
+  .tile .ico { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--lagoon-soft); color: var(--lagoon); font-weight: 700; font-size: 1.2rem; overflow: hidden; }
+  .tile .ico img { width: 28px; height: 28px; }
+  .tile .name { width: 100%; font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .del {
+    position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border: 0; border-radius: 50%;
+    background: var(--bg); color: var(--muted); line-height: 1; opacity: 0;
+  }
+  .tile:hover .del, .tile:focus-within .del { opacity: 1; }
+  @media (hover: none) { .tile .del { opacity: 1; } }
+  .add { border: 2px dashed var(--line); border-radius: 14px; background: transparent; color: var(--muted); min-height: 96px; }
+  .add:hover { border-color: var(--lagoon); color: var(--lagoon); }
 
-      /* Kandungan */
-      #views {
-        flex: 1;
-        position: relative;
-        background: #fff;
-      }
-      webview {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        display: none;
-      }
-      webview.active {
-        display: flex;
-      }
+  /* Sejarah */
+  #history { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  #history li + li { border-top: 1px solid var(--line); }
+  #history button { display: flex; justify-content: space-between; gap: 1rem; width: 100%; padding: .65rem 1rem; background: none; border: 0; text-align: left; }
+  #history button:hover { background: var(--lagoon-soft); }
+  #history .t { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #history .d { flex: none; color: var(--muted); font-size: .85rem; }
+  .empty { color: var(--muted); padding: .9rem 1rem; background: var(--card); border: 1px dashed var(--line); border-radius: 14px; margin: 0; }
 
-      #toast {
-        position: fixed;
-        bottom: 16px;
-        left: 50%;
-        transform: translateX(-50%);
-        padding: 8px 16px;
-        border-radius: 999px;
-        background: var(--ink);
-        color: #fff;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.2s;
-      }
-      #toast.show {
-        opacity: 1;
-      }
-    </style>
-  </head>
-  <body>
-    <div id="tabbar">
-      <div id="tabs" role="tablist"></div>
-      <button id="newtab" title="Tab baharu (Ctrl+T)" aria-label="Tab baharu">
-        +
-      </button>
+  /* Dialog */
+  dialog { width: min(420px, 92vw); border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); padding: 1.3rem; }
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  dialog h3 { margin: 0 0 .9rem; }
+  dialog label { display: block; margin-bottom: .8rem; font-size: .9rem; color: var(--muted); }
+  dialog input { display: block; width: 100%; margin-top: .25rem; padding: .6rem .8rem; background: var(--bg); border: 2px solid var(--line); border-radius: 10px; color: var(--ink); }
+  dialog input:focus { outline: none; border-color: var(--lagoon); }
+  .row { display: flex; gap: .5rem; justify-content: flex-end; margin-top: 1rem; }
+  .btn2 { padding: .55rem 1.1rem; border-radius: 10px; border: 1px solid var(--line); background: transparent; }
+  .btn1 { padding: .55rem 1.1rem; border-radius: 10px; border: 0; background: var(--lagoon); color: #fff; font-weight: 600; }
+  @media (prefers-color-scheme: dark) { .btn1 { color: #06242a; } }
+  #err { color: var(--danger); font-size: .85rem; min-height: 1.2em; margin: 0; }
+
+  #install { display: none; margin: 2rem auto 0; }
+  #install.show { display: block; }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 2.5rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Jelajah</h1>
+  <p class="tag">Cari sesuatu atau taip alamat laman.</p>
+
+  <form id="search" autocomplete="off">
+    <input id="q" type="search" placeholder="Cari atau taip alamat laman" aria-label="Carian" autofocus>
+    <select id="engine" aria-label="Enjin carian">
+      <option value="https://www.google.com/search?q=">Google</option>
+      <option value="https://duckduckgo.com/?q=">DuckDuckGo</option>
+      <option value="https://www.bing.com/search?q=">Bing</option>
+    </select>
+    <button class="go" type="submit">Cari</button>
+  </form>
+
+  <section aria-labelledby="h-bm">
+    <div class="head"><h2 id="h-bm">Penanda buku</h2></div>
+    <div id="tiles"></div>
+  </section>
+
+  <section aria-labelledby="h-hist">
+    <div class="head">
+      <h2 id="h-hist">Sejarah</h2>
+      <button class="link" id="clear" type="button">Kosongkan</button>
     </div>
+    <ul id="history"></ul>
+    <p class="empty" id="no-hist">Belum ada sejarah. Carian dan laman yang anda buka akan muncul di sini.</p>
+  </section>
 
-    <div id="toolbar">
-      <button class="nav" id="back" title="Undur (Alt+←)" aria-label="Undur">
-        ←
-      </button>
-      <button class="nav" id="forward" title="Maju (Alt+→)" aria-label="Maju">
-        →
-      </button>
-      <button
-        class="nav"
-        id="reload"
-        title="Muat semula (Ctrl+R)"
-        aria-label="Muat semula"
-      >
-        ⟳
-      </button>
-      <button
-        class="nav"
-        id="home"
-        title="Laman utama"
-        aria-label="Laman utama"
-      >
-        ⌂
-      </button>
-      <input
-        id="address"
-        type="text"
-        placeholder="Cari atau taip alamat laman"
-        spellcheck="false"
-        autocomplete="off"
-        aria-label="Bar alamat"
-      />
-      <button
-        class="nav"
-        id="star"
-        title="Simpan penanda buku"
-        aria-label="Simpan penanda buku"
-      >
-        ☆
-      </button>
+  <button class="btn1" id="install" type="button">Pasang Jelajah sebagai app</button>
+  <footer>Laman dibuka dalam tab baharu pelayar anda.</footer>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog" id="bmform">
+    <h3>Tambah penanda buku</h3>
+    <label>Nama<input id="bm-name" type="text" maxlength="40" required></label>
+    <label>Alamat laman<input id="bm-url" type="text" placeholder="contoh: youtube.com" required></label>
+    <p id="err" role="alert"></p>
+    <div class="row">
+      <button class="btn2" type="button" id="cancel">Batal</button>
+      <button class="btn1" type="submit">Simpan</button>
     </div>
+  </form>
+</dialog>
 
-    <div id="bookmarks"></div>
-    <div id="views"></div>
-    <div id="toast"></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = JSON.parse(localStorage.getItem('jelajah.' + k)); return v ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('jelajah.' + k, JSON.stringify(v)); } catch {} }
+};
 
-    <script>
-      const SEARCH_URL = 'https://www.google.com/search?q='; // tukar ke DuckDuckGo: 'https://duckduckgo.com/?q='
-      const HOME_URL = new URL('home.html', location.href).href;
+let bookmarks = store.get('bookmarks', null) ?? [
+  { name: 'Google', url: 'https://www.google.com' },
+  { name: 'YouTube', url: 'https://www.youtube.com' },
+  { name: 'Wikipedia', url: 'https://ms.wikipedia.org' }
+];
+let history = store.get('history', []);
 
-      const $ = (id) => document.getElementById(id);
-      const tabsEl = $('tabs'),
-        viewsEl = $('views'),
-        addr = $('address');
-      let tabs = [],
-        activeId = null,
-        nextId = 1;
-      let bookmarks = load();
+/* Tukar input kepada URL atau carian */
+function toUrl(input) {
+  const s = input.trim();
+  if (/^https?:\/\//i.test(s)) return s;
+  if (!/\s/.test(s) && /^[^\s]+\.[a-z]{2,}(:\d+)?(\/.*)?$/i.test(s)) return 'https://' + s;
+  return $('engine').value + encodeURIComponent(s);
+}
 
-      function load() {
-        try {
-          return JSON.parse(localStorage.getItem('jelajah.bookmarks')) || [];
-        } catch {
-          return [];
-        }
-      }
-      function save() {
-        localStorage.setItem('jelajah.bookmarks', JSON.stringify(bookmarks));
-      }
+function openUrl(url, label) {
+  addHistory(label || url, url);
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
 
-      function toast(msg) {
-        const t = $('toast');
-        t.textContent = msg;
-        t.classList.add('show');
-        clearTimeout(toast.t);
-        toast.t = setTimeout(() => t.classList.remove('show'), 1600);
-      }
+/* Carian */
+$('engine').value = store.get('engine', $('engine').value);
+$('engine').addEventListener('change', () => store.set('engine', $('engine').value));
+$('search').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const v = $('q').value.trim();
+  if (!v) return;
+  openUrl(toUrl(v), v);
+  $('q').value = '';
+});
 
-      /* Tukar input pengguna kepada URL */
-      function toUrl(input) {
-        const s = input.trim();
-        if (!s) return HOME_URL;
-        if (/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) return s;
-        if (/^localhost(:\d+)?(\/|$)/i.test(s)) return 'http://' + s;
-        if (!/\s/.test(s) && /^[^\s]+\.[a-z]{2,}(:\d+)?(\/.*)?$/i.test(s))
-          return 'https://' + s;
-        return SEARCH_URL + encodeURIComponent(s);
-      }
+/* Sejarah */
+function addHistory(label, url) {
+  history = [{ label, url, t: Date.now() }, ...history.filter((h) => h.url !== url)].slice(0, 50);
+  store.set('history', history);
+  renderHistory();
+}
+function ago(t) {
+  const m = Math.round((Date.now() - t) / 60000);
+  if (m < 1) return 'baru sahaja';
+  if (m < 60) return m + ' min lalu';
+  const h = Math.round(m / 60);
+  if (h < 24) return h + ' jam lalu';
+  return Math.round(h / 24) + ' hari lalu';
+}
+function renderHistory() {
+  const ul = $('history'); ul.innerHTML = '';
+  $('no-hist').hidden = history.length > 0;
+  ul.hidden = history.length === 0;
+  $('clear').hidden = history.length === 0;
+  history.forEach((h) => {
+    const li = document.createElement('li');
+    const b = document.createElement('button'); b.type = 'button'; b.title = h.url;
+    const t = document.createElement('span'); t.className = 't'; t.textContent = h.label;
+    const d = document.createElement('span'); d.className = 'd'; d.textContent = ago(h.t);
+    b.append(t, d);
+    b.onclick = () => openUrl(h.url, h.label);
+    li.appendChild(b); ul.appendChild(li);
+  });
+}
+$('clear').onclick = () => { if (confirm('Kosongkan semua sejarah?')) { history = []; store.set('history', history); renderHistory(); } };
 
-      const isHome = (url) => url === HOME_URL;
-      const current = () => tabs.find((t) => t.id === activeId);
+/* Penanda buku */
+function hostOf(url) { try { return new URL(url).hostname; } catch { return ''; } }
+function renderTiles() {
+  const box = $('tiles'); box.innerHTML = '';
+  bookmarks.forEach((b, i) => {
+    const wrap = document.createElement('div'); wrap.className = 'tile';
+    const a = document.createElement('a'); a.href = b.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = b.url;
+    a.addEventListener('click', () => addHistory(b.name, b.url));
+    const ico = document.createElement('span'); ico.className = 'ico'; ico.textContent = (b.name[0] || '?').toUpperCase();
+    const img = new Image(); img.alt = ''; img.src = 'https://www.google.com/s2/favicons?sz=64&domain=' + encodeURIComponent(hostOf(b.url));
+    img.onload = () => { ico.textContent = ''; ico.appendChild(img); };
+    const name = document.createElement('span'); name.className = 'name'; name.textContent = b.name;
+    a.append(ico, name);
+    const del = document.createElement('button'); del.className = 'del'; del.type = 'button'; del.textContent = '×';
+    del.setAttribute('aria-label', 'Buang ' + b.name);
+    del.onclick = () => { bookmarks.splice(i, 1); store.set('bookmarks', bookmarks); renderTiles(); };
+    wrap.append(a, del); box.appendChild(wrap);
+  });
+  const add = document.createElement('button'); add.className = 'add'; add.type = 'button'; add.textContent = '+ Tambah';
+  add.onclick = () => { $('bmform').reset(); $('err').textContent = ''; $('dlg').showModal(); $('bm-name').focus(); };
+  box.appendChild(add);
+}
+$('cancel').onclick = () => $('dlg').close();
+$('bmform').addEventListener('submit', (e) => {
+  const name = $('bm-name').value.trim();
+  let url = $('bm-url').value.trim();
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  let ok = false;
+  try { ok = new URL(url).hostname.includes('.'); } catch {}
+  if (!ok) { e.preventDefault(); $('err').textContent = 'Alamat tidak sah. Contoh: youtube.com'; return; }
+  bookmarks.push({ name, url });
+  store.set('bookmarks', bookmarks);
+  renderTiles();
+});
 
-      /* Tab */
-      function newTab(url = HOME_URL) {
-        const id = nextId++;
-        const view = document.createElement('webview');
-        view.setAttribute('allowpopups', '');
-        view.src = url;
+/* Pasang sebagai app */
+let deferred = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; $('install').classList.add('show'); });
+$('install').onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $('install').classList.remove('show'); };
+window.addEventListener('appinstalled', () => $('install').classList.remove('show'));
 
-        const tabEl = document.createElement('div');
-        tabEl.className = 'tab';
-        tabEl.setAttribute('role', 'tab');
-        tabEl.tabIndex = 0;
-        tabEl.innerHTML =
-          '<span class="dot"></span><span class="title">Tab baharu</span><button class="close" aria-label="Tutup tab">×</button>';
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 
-        const tab = {
-          id,
-          view,
-          tabEl,
-          title: 'Tab baharu',
-          url,
-          favicon: null,
-        };
-        tabs.push(tab);
-        tabsEl.appendChild(tabEl);
-        viewsEl.appendChild(view);
-
-        tabEl.addEventListener('click', () => activate(id));
-        tabEl.querySelector('.close').addEventListener('click', (e) => {
-          e.stopPropagation();
-          closeTab(id);
-        });
-        tabEl.addEventListener('auxclick', (e) => {
-          if (e.button === 1) closeTab(id);
-        });
-
-        view.addEventListener('did-start-loading', () =>
-          tabEl.classList.add('loading')
-        );
-        view.addEventListener('did-stop-loading', () => {
-          tabEl.classList.remove('loading');
-          refreshNav();
-        });
-        view.addEventListener('page-title-updated', (e) => {
-          tab.title = e.title;
-          setTitle(tab);
-        });
-        view.addEventListener('page-favicon-updated', (e) => {
-          tab.favicon = e.favicons[0];
-          setTitle(tab);
-        });
-        const onNav = (e) => {
-          if (e.isMainFrame === false) return;
-          tab.url = e.url;
-          if (isHome(e.url)) tab.title = 'Tab baharu';
-          setTitle(tab);
-          if (tab.id === activeId) refreshNav();
-        };
-        view.addEventListener('did-navigate', onNav);
-        view.addEventListener('did-navigate-in-page', onNav);
-        view.addEventListener('did-fail-load', (e) => {
-          if (e.errorCode !== -3 && e.isMainFrame)
-            toast('Laman tidak dapat dibuka');
-        });
-
-        activate(id);
-        if (isHome(url)) setTimeout(() => addr.focus(), 50);
-        return tab;
-      }
-
-      function setTitle(tab) {
-        const t = tab.tabEl;
-        t.querySelector('.title').textContent = tab.title;
-        t.title = tab.title;
-        const old = t.querySelector('img, .dot');
-        if (tab.favicon && old.tagName !== 'IMG') {
-          const img = document.createElement('img');
-          img.src = tab.favicon;
-          old.replaceWith(img);
-        } else if (tab.favicon && old.src !== tab.favicon)
-          old.src = tab.favicon;
-        if (tab.id === activeId) document.title = tab.title + ' - Jelajah';
-      }
-
-      function activate(id) {
-        activeId = id;
-        tabs.forEach((t) => {
-          t.view.classList.toggle('active', t.id === id);
-          t.tabEl.classList.toggle('active', t.id === id);
-          t.tabEl.setAttribute('aria-selected', t.id === id);
-        });
-        const t = current();
-        document.title = t.title + ' - Jelajah';
-        refreshNav();
-        t.view.focus();
-      }
-
-      function closeTab(id) {
-        const i = tabs.findIndex((t) => t.id === id);
-        if (i < 0) return;
-        const [t] = tabs.splice(i, 1);
-        t.view.remove();
-        t.tabEl.remove();
-        if (!tabs.length) return newTab();
-        if (id === activeId) activate(tabs[Math.min(i, tabs.length - 1)].id);
-      }
-
-      /* Navigasi */
-      function navigate(input) {
-        const t = current();
-        if (!t) return;
-        t.view.loadURL(toUrl(input)).catch(() => {});
-        t.view.focus();
-      }
-
-      function refreshNav() {
-        const t = current();
-        if (!t) return;
-        let canBack = false,
-          canFwd = false;
-        try {
-          canBack = t.view.canGoBack();
-          canFwd = t.view.canGoForward();
-        } catch {}
-        $('back').disabled = !canBack;
-        $('forward').disabled = !canFwd;
-        if (document.activeElement !== addr)
-          addr.value = isHome(t.url) ? '' : t.url;
-        const marked = bookmarks.some((b) => b.url === t.url);
-        $('star').textContent = marked ? '★' : '☆';
-        $('star').classList.toggle('on', marked);
-      }
-
-      $('back').onclick = () => {
-        const t = current();
-        if (t.view.canGoBack()) t.view.goBack();
-      };
-      $('forward').onclick = () => {
-        const t = current();
-        if (t.view.canGoForward()) t.view.goForward();
-      };
-      $('reload').onclick = () => current().view.reload();
-      $('home').onclick = () => navigate(HOME_URL);
-      $('newtab').onclick = () => newTab();
-      addr.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') navigate(addr.value);
-        if (e.key === 'Escape') {
-          refreshNav();
-          addr.blur();
-        }
-      });
-      addr.addEventListener('focus', () => addr.select());
-      addr.addEventListener('blur', refreshNav);
-
-      /* Penanda buku */
-      function renderBookmarks() {
-        const bar = $('bookmarks');
-        bar.innerHTML = '';
-        bookmarks.forEach((b) => {
-          const el = document.createElement('button');
-          el.className = 'bm';
-          el.textContent = b.title;
-          el.title = b.url + '\n(Klik kanan untuk buang)';
-          el.onclick = () => navigate(b.url);
-          el.oncontextmenu = (e) => {
-            e.preventDefault();
-            bookmarks = bookmarks.filter((x) => x.url !== b.url);
-            save();
-            renderBookmarks();
-            refreshNav();
-            toast('Penanda buku dibuang');
-          };
-          bar.appendChild(el);
-        });
-      }
-
-      $('star').onclick = () => {
-        const t = current();
-        if (isHome(t.url)) return toast('Buka satu laman dahulu');
-        const i = bookmarks.findIndex((b) => b.url === t.url);
-        if (i >= 0) {
-          bookmarks.splice(i, 1);
-          toast('Penanda buku dibuang');
-        } else {
-          bookmarks.push({ title: t.title || t.url, url: t.url });
-          toast('Penanda buku disimpan');
-        }
-        save();
-        renderBookmarks();
-        refreshNav();
-      };
-
-      /* Pintasan papan kekunci */
-      document.addEventListener('keydown', (e) => {
-        const k = e.key.toLowerCase();
-        if (e.ctrlKey && k === 't') {
-          e.preventDefault();
-          newTab();
-        } else if (e.ctrlKey && k === 'w') {
-          e.preventDefault();
-          closeTab(activeId);
-        } else if (e.ctrlKey && k === 'l') {
-          e.preventDefault();
-          addr.focus();
-        } else if (e.ctrlKey && k === 'r') {
-          e.preventDefault();
-          current().view.reload();
-        } else if (e.ctrlKey && k === 'tab') {
-          e.preventDefault();
-          const i = tabs.findIndex((t) => t.id === activeId);
-          activate(
-            tabs[(i + (e.shiftKey ? tabs.length - 1 : 1)) % tabs.length].id
-          );
-        } else if (e.altKey && e.key === 'ArrowLeft') $('back').click();
-        else if (e.altKey && e.key === 'ArrowRight') $('forward').click();
-      });
-
-      window.jelajah.onOpenUrl((url) => newTab(url));
-
-      renderBookmarks();
-      newTab();
-    </script>
-  </body>
+renderTiles();
+renderHistory();
+</script>
+</body>
 </html>
